@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pocket Money Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(to bottom right, #eff6ff, #e0e7ff);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .balance-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .balance-label {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .icon {
+            width: 48px;
+            height: 48px;
+            color: #6366f1;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .type-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .type-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .type-btn.active.spend {
+            background: #ef4444;
+            color: white;
+        }
+
+        .type-btn.active.receive {
+            background: #10b981;
+            color: white;
+        }
+
+        .type-btn:not(.active) {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 14px;
+            background: #6366f1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-btn:hover {
+            background: #4f46e5;
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .category-name {
+            font-weight: 500;
+            color: #374151;
+            text-transform: capitalize;
+        }
+
+        .category-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-bar {
+            width: 128px;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #6366f1;
+            border-radius: 4px;
+        }
+
+        .category-amount {
+            font-weight: 600;
+            color: #1f2937;
+            width: 80px;
+            text-align: right;
+        }
+
+        .transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .transaction:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info p {
+            margin: 2px 0;
+        }
+
+        .transaction-title {
+            font-weight: 500;
+            color: #1f2937;
+            text-transform: capitalize;
+        }
+
+        .transaction-note {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .transaction-date {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .transaction-amount {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .transaction-amount.positive {
+            color: #10b981;
+        }
+
+        .transaction-amount.negative {
+            color: #ef4444;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #9ca3af;
+            padding: 32px 0;
+        }
+
+        .category-section {
+            display: none;
+        }
+
+        .category-section.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Balance Card -->
+        <div class="card balance-card">
+            <div>
+                <p class="balance-label">Current Balance</p>
+                <h1 class="balance-amount" id="balance">₹0.00</h1>
+            </div>
+            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+            </svg>
+        </div>
+
+        <!-- Quick Add -->
+        <div class="card">
+            <h2>
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Quick Add
+            </h2>
+
+            <div class="type-buttons">
+                <button class="type-btn active spend" onclick="setType('spend')">Spent</button>
+                <button class="type-btn receive" onclick="setType('receive')">Received</button>
+            </div>
+
+            <input type="number" id="amount" placeholder="Amount" step="0.01">
+
+            <select id="category" class="category-section visible">
+                <option value="food">Food</option>
+                <option value="transport">Transport</option>
+                <option value="shopping">Shopping</option>
+                <option value="entertainment">Entertainment</option>
+                <option value="other">Other</option>
+            </select>
+
+            <input type="text" id="note" placeholder="Note (optional)">
+
+            <button class="add-btn" onclick="addTransaction()">Add Transaction</button>
+        </div>
+
+        <!-- Spending Overview -->
+        <div class="card category-section" id="spendingCard">
+            <h2>
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                </svg>
+                Where Your Money Goes
+            </h2>
+            <div id="categoryBreakdown"></div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="card">
+            <h2>
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                Recent Transactions
+            </h2>
+            <div id="transactionList"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentType = 'spend';
+        let balance = 0;
+        let transactions = [];
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('pocketMoneyData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                balance = data.balance || 0;
+                transactions = data.transactions || [];
+                updateUI();
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('pocketMoneyData', JSON.stringify({
+                balance,
+                transactions
+            }));
+        }
+
+        // Set transaction type
+        function setType(type) {
+            currentType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            const categorySelect = document.getElementById('category');
+            if (type === 'spend') {
+                categorySelect.classList.add('visible');
+            } else {
+                categorySelect.classList.remove('visible');
+            }
+        }
+
+        // Add transaction
+        function addTransaction() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const category = document.getElementById('category').value;
+            const note = document.getElementById('note').value;
+
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            const transaction = {
+                id: Date.now(),
+                amount: amount,
+                category: category,
+                type: currentType,
+                note: note,
+                date: new Date().toISOString()
+            };
+
+            transactions.unshift(transaction);
+            balance = currentType === 'receive' ? balance + amount : balance - amount;
+
+            document.getElementById('amount').value = '';
+            document.getElementById('note').value = '';
+
+            saveData();
+            updateUI();
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            if (date.toDateString() === today.toDateString()) return 'Today';
+            if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        // Update UI
+        function updateUI() {
+            // Update balance
+            document.getElementById('balance').textContent = '₹' + balance.toFixed(2);
+
+            // Update category breakdown
+            const spending = {};
+            let totalSpent = 0;
+            
+            transactions.filter(t => t.type === 'spend').forEach(t => {
+                spending[t.category] = (spending[t.category] || 0) + t.amount;
+                totalSpent += t.amount;
+            });
+
+            const categoryBreakdown = document.getElementById('categoryBreakdown');
+            const spendingCard = document.getElementById('spendingCard');
+
+            if (totalSpent > 0) {
+                spendingCard.classList.add('visible');
+                categoryBreakdown.innerHTML = Object.entries(spending)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([cat, amt]) => `
+                        <div class="category-item">
+                            <span class="category-name">${cat}</span>
+                            <div class="category-right">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${(amt / totalSpent) * 100}%"></div>
+                                </div>
+                                <span class="category-amount">₹${amt.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    `).join('');
+            } else {
+                spendingCard.classList.remove('visible');
+            }
+
+            // Update transaction list
+            const transactionList = document.getElementById('transactionList');
+            if (transactions.length === 0) {
+                transactionList.innerHTML = '<div class="empty-state">No transactions yet. Start tracking!</div>';
+            } else {
+                transactionList.innerHTML = transactions.slice(0, 10).map(t => `
+                    <div class="transaction">
+                        <div class="transaction-info">
+                            <p class="transaction-title">${t.type === 'receive' ? 'Money Received' : t.category}</p>
+                            ${t.note ? `<p class="transaction-note">${t.note}</p>` : ''}
+                            <p class="transaction-date">${formatDate(t.date)}</p>
+                        </div>
+                        <span class="transaction-amount ${t.type === 'receive' ? 'positive' : 'negative'}">
+                            ${t.type === 'receive' ? '+' : '-'}₹${t.amount.toFixed(2)}
+                        </span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Initialize
+        loadData();
+
+        // Allow Enter key to add transaction
+        document.getElementById('amount').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTransaction();
+        });
+        document.getElementById('note').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTransaction();
+        });
+    </script>
+</body>
+</html>
